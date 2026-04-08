@@ -12,12 +12,23 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'control.html'));
 });
 
+// Store current tokens in memory
+let currentTokens = {
+  t1: '-', t2: '-', t3: '-', t4: '-',
+  t5: '-', t6: '-', t7: '-', t8: '-'
+};
+
 // Socket.io communication
 io.on('connection', (socket) => {
   console.log('A user connected');
 
+  // Send current state to newly connected client immediately
+  socket.emit('update-tokens', currentTokens);
+
   socket.on('update-tokens', (data) => {
-    io.emit('update-tokens', data); // Broadcast to all clients
+    // Update server state
+    currentTokens = { ...currentTokens, ...data };
+    io.emit('update-tokens', currentTokens); // Broadcast to all clients
   });
 
   socket.on('disconnect', () => {
